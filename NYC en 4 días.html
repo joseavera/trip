@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NYC en 4 días</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: práctico y alegre, como guía de bolsillo para una familia.
+IDEA: señalética del metro de Nueva York: banda negra, viñetas de color por día.
+PICTURE: mapa esquemático de Manhattan con las 4 rutas, interactivo por día.
+COLOUR and TYPE: blanco/negro de estación + colores de líneas MTA; Barlow Condensed + Barlow.
+LAYOUT: banda negra con título, mapa general, pestañas de día con horario y mapa, boletos, gratuitos, tips.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121417,#eef0f2);--mut:light-dark(#5a6068,#9aa1a9);--line:light-dark(#e3e5e8,#272b31);--card:light-dark(#f5f6f7,#171a1f);--water:light-dark(#d7e6ef,#16222c);--land:light-dark(#fbfbf9,#22262c);--land2:light-dark(#eef0ea,#1c2026);--park:light-dark(#d9ecd9,#1d3324);--sign:#0d0e10;
+--d1:#FCCC0A;--d2:#0039A6;--d3:#00933C;--d4:#EE352E;--acc:#FF6319}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}h3{font-size:22px}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sign{background:var(--sign);color:#fff;padding:22px max(5vw,16px) 26px;border-bottom:6px solid #fff}
+.sign .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.sign p{margin:6px 0 0;color:#c9ccd1}
+.bul{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;font:700 20px "Barlow Condensed",sans-serif;color:#fff;flex:none}
+.bul.d1{background:var(--d1);color:#111}.bul.d2{background:var(--d2)}.bul.d3{background:var(--d3)}.bul.d4{background:var(--d4)}
+.bullets{display:flex;gap:8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.fig{position:relative;min-height:340px;border-radius:14px;overflow:hidden;background:var(--water)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .fig{min-height:460px}
+.facts{display:grid;gap:10px;align-content:start}
+.fact{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--card);border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;min-height:44px}
+.fact:hover{outline:2px solid var(--line)}
+.fact b{display:block;font:600 19px "Barlow Condensed",sans-serif}
+.fact>span>span{color:var(--mut);font-size:15px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.alert{background:light-dark(#fff4d6,#2c2410);border-radius:12px;padding:12px 16px;margin-top:6px;font-size:15px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 14px 4px 4px;font:600 16px Barlow,sans-serif;cursor:pointer;flex:none;min-height:44px}
+.tab .bul{width:34px;height:34px;font-size:16px}
+.tab[aria-selected=true]{border-color:var(--ink)}
+.tab:focus-visible,.fact:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.day{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.dayhead{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.daymeta{color:var(--mut);margin:0 0 18px}
+.stops{list-style:none;margin:0;padding:0;position:relative}
+.stop{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:0 0 18px;position:relative}
+.stop::before{content:"";position:absolute;left:84px;top:30px;bottom:0;border-left:4px solid var(--dc)}
+.stop.walk-in::before{border-left-style:solid}
+.stop:last-child::before{display:none}
+.tm{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap;text-align:right;padding-top:2px}
+.sb{position:relative;padding-left:34px}
+.dot{position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--dc);color:var(--dk);display:grid;place-items:center;font:700 15px "Barlow Condensed",sans-serif;z-index:1}
+.sb h3{font-size:21px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.sb p{margin:4px 0 6px}
+.chip{font:600 13px Barlow,sans-serif;padding:2px 9px;border-radius:999px;background:var(--card);white-space:nowrap}
+.chip.free{background:light-dark(#dff3e6,#143022);color:light-dark(#0b5d2c,#7fe0a6)}
+.chip.tix{background:light-dark(#ffe6da,#3a1e12);color:light-dark(#a33a0a,#ffb08a)}
+.how{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.how a{font-weight:600;color:var(--ink)}
+.done{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;min-height:32px}
+.done input{width:20px;height:20px;accent-color:var(--d3)}
+.stop.is-done .sb h3,.stop.is-done .sb p{opacity:.5}
+.side{position:sticky;top:76px;display:grid;gap:12px}
+.side .fig{min-height:420px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:26px;height:0;border-top:4px solid var(--ink);vertical-align:middle;margin-right:6px}
+.legend i.w{border-top-style:dashed}.legend i.f{border-top-style:dotted}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tk{background:var(--card);border-radius:14px;padding:18px;display:grid;gap:8px;align-content:start}
+.tk .pr{font:700 30px "Barlow Condensed",sans-serif}
+.tk ul{margin:0;padding-left:18px;font-size:15px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cnt label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input[type=number]{font:16px Barlow,sans-serif;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input{width:84px;padding:6px 8px;min-height:38px;text-align:right}
+.total{font:700 clamp(40px,6vw,60px) "Barlow Condensed",sans-serif;line-height:1}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.fbtn{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font:600 15px Barlow,sans-serif;min-height:44px;cursor:pointer}
+.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.free-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fp{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.fp b{font:600 19px "Barlow Condensed",sans-serif}
+.fp small{color:var(--mut)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tip{background:var(--card);border-radius:14px;padding:16px 18px}
+.tip p{margin:6px 0 0;font-size:15px}
+.dark{background:var(--sign);color:#fff}
+.dark .note{color:#b9bdc3}
+footer{font-size:14px}
+html{scroll-padding-top:72px}
+@media(max-width:900px){.hero,.day,.calc{grid-template-columns:minmax(0,1fr)}.side{position:static}.hero .fig{min-height:380px}}
+@media(max-width:600px){.stop{grid-template-columns:52px minmax(0,1fr);gap:10px}.stop::before{left:66px}.tm{font-size:19px}.cnt{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.side .fig{min-height:360px}}
+@media(prefers-reduced-motion:no-preference){.route{animation:drw 1.2s ease-out both}@keyframes drw{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+
+<header class="sign">
+  <div class="wrap">
+    <div>
+      <h1>Nueva York en familia · 15–18 de diciembre</h1>
+      <p>Base: 525 27th St, Union City, NJ · Salida final: Port Authority, 625 8th Ave, viernes 18 a las 22:00</p>
+    </div>
+    <div class="bullets" aria-hidden="true"><span class="bul d1">1</span><span class="bul d2">2</span><span class="bul d3">3</span><span class="bul d4">4</span></div>
+  </div>
+</header>
+
+<section class="band"><div class="wrap hero">
+  <div class="facts">
+    <h2>El recorrido, de un vistazo</h2>
+    <div id="facts"></div>
+    <div class="alert">Planeado para 5 personas que caminan bien (≈5–9 km por día). Si alguien tiene dificultad para caminar, se pueden cambiar tramos a pie por taxi o metro.</div>
+    <p class="note">Clima esperado: frío (0–6 °C), oscurece cerca de las 16:30. Lleven capas, gorro y guantes.</p>
+  </div>
+  <div>
+    <div class="fig" id="mapAll" role="img" aria-label="Mapa esquemático con las cuatro rutas"></div>
+    <div class="legend" style="margin-top:10px"><span><i class="w"></i>A pie</span><span><i></i>Metro / autobús</span><span><i class="f"></i>Ferry</span><span>⌂ Alojamiento</span></div>
+  </div>
+</div></section>
+
+<nav class="tabs" aria-label="Días"><div class="wrap" role="tablist" id="tabs"></div></nav>
+
+<section class="band" id="dia"><div class="wrap day" id="dayPanel"></div></section>
+
+<section class="band" style="background:var(--card)" id="boletos"><div class="wrap">
+  <h2>Boletos: las 4 visitas principales</h2>
+  <p style="margin:0 0 18px;max-width:70ch">Compren en línea y con horario: en diciembre se agotan. Los precios son de las páginas oficiales o de vendedores autorizados en 2026; confírmenlos al comprar.</p>
+  <div class="grid4" id="tickets"></div>
+  <div class="calc">
+    <div>
+      <h3 style="margin-bottom:10px">¿Quiénes van?</h3>
+      <div class="cnt">
+        <label>Adultos (13–61)<input type="number" id="nA" min="0" max="10" value="5"></label>
+        <label>Mayores (62/65+)<input type="number" id="nS" min="0" max="10" value="0"></label>
+        <label>Niños (4–12)<input type="number" id="nC" min="0" max="10" value="0"></label>
+      </div>
+      <p class="note">Puedes editar cada precio en la tabla. MoMA es gratis para menores de 16; el ferry es gratis para menores de 4.</p>
+      <div style="margin-top:18px"><div class="note" style="margin:0">Total estimado de boletos</div><div class="total" id="total">US$0</div><div class="note" id="perP"></div></div>
+    </div>
+    <div class="scroll"><table id="ptable"><thead><tr><th>Lugar</th><th class="n">Adulto</th><th class="n">Mayor</th><th class="n">Niño</th><th class="n">Subtotal</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" id="gratis"><div class="wrap">
+  <h2>Gratis e icónicos</h2>
+  <p style="margin:0 0 14px;max-width:70ch">Todos están incluidos o quedan muy cerca de las rutas. La marca de color indica en qué día pasan por ahí.</p>
+  <div class="filters" id="filters"></div>
+  <div class="free-list" id="freeList"></div>
+</div></section>
+
+<section class="band dark"><div class="wrap">
+  <h2>Cómo moverse y tips</h2>
+  <div class="tips" id="tips" style="color:var(--ink)"></div>
+  <p class="note" style="margin-top:20px">El mapa es un esquema para entender el orden; para caminar usen los botones de Google Maps de cada parada.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <b>Enlaces oficiales:</b>
+  <span id="links"></span>
+</div></footer>
+
+<script>
+{
+const P={
+ home:{n:'Alojamiento (Union City)',la:40.7652,ln:-74.0315,q:'525 27th St, Union City, NJ 07087'},
+ pabt:{n:'Port Authority Bus Terminal',la:40.7570,ln:-73.9903,q:'Port Authority Bus Terminal, 625 8th Ave, New York, NY 10018'},
+ times:{n:'Times Square',la:40.7580,ln:-73.9855,q:'Times Square, New York'},
+ bryant:{n:'Bryant Park Winter Village',la:40.7536,ln:-73.9832,q:'Bryant Park, New York'},
+ gct:{n:'Grand Central Terminal',la:40.7527,ln:-73.9772,q:'Grand Central Terminal, New York'},
+ summit:{n:'SUMMIT One Vanderbilt',la:40.7530,ln:-73.9790,q:'SUMMIT One Vanderbilt, 45 E 42nd St, New York'},
+ battery:{n:'The Battery (Castle Clinton)',la:40.7033,ln:-74.0170,q:'Castle Clinton, Battery Park, New York'},
+ liberty:{n:'Estatua de la Libertad',la:40.6892,ln:-74.0445,q:'Statue of Liberty'},
+ ellis:{n:'Ellis Island',la:40.6995,ln:-74.0396,q:'Ellis Island'},
+ bull:{n:'Charging Bull y Wall Street',la:40.7056,ln:-74.0134,q:'Charging Bull, New York'},
+ trinity:{n:'Trinity Church',la:40.7081,ln:-74.0119,q:'Trinity Church, New York'},
+ memo:{n:'Memorial 9/11 y Oculus',la:40.7115,ln:-74.0134,q:'9/11 Memorial, New York'},
+ bbridge:{n:'Puente de Brooklyn',la:40.7121,ln:-74.0045,q:'Brooklyn Bridge Pedestrian Walkway, New York'},
+ dumbo:{n:'DUMBO (Washington St)',la:40.7033,ln:-73.9894,q:'Washington Street and Water Street, Brooklyn'},
+ highst:{n:'Metro High St',la:40.6993,ln:-73.9906,q:'High St Brooklyn Bridge Station'},
+ weeh:{n:'Mirador de Weehawken (Hamilton Park)',la:40.7642,ln:-74.0186,q:'Hamilton Park, Weehawken, NJ'},
+ uws:{n:'Comida en el Upper West Side',la:40.7790,ln:-73.9775,q:'Columbus Ave and W 77th St, New York'},
+ amnh:{n:'Museo de Historia Natural',la:40.7813,ln:-73.9740,q:'American Museum of Natural History'},
+ straw:{n:'Strawberry Fields',la:40.7756,ln:-73.9752,q:'Strawberry Fields, Central Park'},
+ bethesda:{n:'Bethesda Terrace',la:40.7740,ln:-73.9708,q:'Bethesda Terrace, Central Park'},
+ bow:{n:'Bow Bridge',la:40.7758,ln:-73.9718,q:'Bow Bridge, Central Park'},
+ mall:{n:'The Mall',la:40.7713,ln:-73.9733,q:'The Mall, Central Park'},
+ gap:{n:'Gapstow Bridge',la:40.7667,ln:-73.9744,q:'Gapstow Bridge, Central Park'},
+ plaza:{n:'Hotel Plaza y 5ª Av',la:40.7646,ln:-73.9744,q:'The Plaza Hotel, New York'},
+ orn:{n:'Esferas gigantes y Radio City',la:40.7603,ln:-73.9808,q:'Radio City Music Hall, New York'},
+ vessel:{n:'Vessel / Hudson Yards',la:40.7538,ln:-74.0022,q:'Vessel, Hudson Yards, New York'},
+ hlend:{n:'Fin del High Line',la:40.7398,ln:-74.0080,q:'High Line Gansevoort Street entrance'},
+ chelsea:{n:'Chelsea Market',la:40.7424,ln:-74.0061,q:'Chelsea Market, New York'},
+ little:{n:'Little Island',la:40.7420,ln:-74.0102,q:'Little Island, New York'},
+ moma:{n:'MoMA',la:40.7614,ln:-73.9776,q:'Museum of Modern Art, 11 W 53rd St, New York'},
+ patrick:{n:'Catedral de San Patricio',la:40.7585,ln:-73.9760,q:"St. Patrick's Cathedral, New York"},
+ rock:{n:'Árbol de Rockefeller y Saks',la:40.7587,ln:-73.9787,q:'Rockefeller Center Christmas Tree'}
+};
+const D=[
+ {id:'d1',c:'var(--d1)',k:'#111',hex:'#FCCC0A',tab:'Mar 15',t:'Midtown de noche y el SUMMIT',meta:'Martes 15 · 16:00–21:30 · ≈3 km a pie',sum:'Times Square, Bryant Park, Grand Central y el mirador SUMMIT',
+  s:[
+  ['16:00','pabt','start','Punto de partida. Si traen maletas, déjenlas en un guardaequipaje cercano (Bounce o LuggageHero) o pasen primero al alojamiento: son unos 25 min en autobús.',0],
+  ['16:15','times','walk','Las pantallas recién encendidas al anochecer. Foto en las escaleras rojas (TKTS).',0],
+  ['16:45','bryant','walk','Pista de hielo, mercado navideño y árbol. Al lado, la fachada de la Biblioteca Pública con sus leones.',0],
+  ['17:30','gct','walk','Vestíbulo principal, techo de constelaciones y la "galería de los susurros" frente al Oyster Bar.',0],
+  ['18:00','summit','walk','Reserven horario de 18:00 para verlo de noche. Cuenten 90 min. La entrada está en el vestíbulo de Grand Central.',1],
+  ['20:00','times','walk','Cena por la zona (Times Square / Hell\'s Kitchen, 9ª Av, tiene opciones más económicas).',0],
+  ['21:00','home','bus','Autobús NJ Transit desde Port Authority hacia Union City (≈25 min).',0]
+ ]},
+ {id:'d2',c:'var(--d2)',k:'#fff',hex:'#0039A6',tab:'Mié 16',t:'Estatua de la Libertad, Lower Manhattan y Brooklyn',meta:'Miércoles 16 · 7:30–20:30 · ≈7 km a pie',sum:'Ferry a la Estatua y Ellis Island, Wall St, 9/11, Puente de Brooklyn al atardecer',
+  s:[
+  ['7:30','home','start','Salgan temprano: autobús a Port Authority y metro línea 1 (desde Times Sq-42 St) hasta South Ferry.',0],
+  ['8:30','battery','sub','Revisión de seguridad tipo aeropuerto en Castle Clinton. Lleguen 30 min antes del ferry de las 9:00.',0],
+  ['9:15','liberty','ferry','Con boleto "Pedestal Reserve" pueden subir al pedestal. Cuenten 2 horas en la isla.',1],
+  ['11:45','ellis','ferry','Museo de la Inmigración (incluido en el mismo boleto). Comida ligera en la cafetería de la isla.',1],
+  ['13:45','bull','ferry','Regreso a The Battery y caminata al toro, la Bolsa de Valores y Wall Street.',0],
+  ['14:30','trinity','walk','Iglesia histórica y cementerio de Alexander Hamilton.',0],
+  ['15:00','memo','walk','Las dos fuentes del memorial (gratis al aire libre) y el interior blanco del Oculus.',0],
+  ['16:00','bbridge','walk','Crucen a pie al atardecer (≈40 min). Entrada junto a City Hall.',0],
+  ['17:00','dumbo','walk','La foto del Manhattan Bridge entre edificios, el carrusel y la vista del skyline. Cena en Time Out Market.',0],
+  ['19:30','home','sub','Metro A/C desde High St hasta 42 St-Port Authority y autobús a Union City.',0]
+ ]},
+ {id:'d3',c:'var(--d3)',k:'#fff',hex:'#00933C',tab:'Jue 17',t:'Central Park, Historia Natural gratis y luces navideñas',meta:'Jueves 17 · 10:00–21:30 · ≈6 km a pie',sum:'Mañana tranquila, Central Park de sur a norte, museo gratis 16:30–17:30, Radio City y Times Square',
+  s:[
+  ['10:00','weeh','start','Mañana sin prisa después del día largo: el mejor mirador gratuito del skyline, a unos 15 min a pie del alojamiento.',0],
+  ['11:30','plaza','bus','Autobús a Port Authority y metro N/R/W de Times Sq-42 St a 5 Av/59 St. Hotel Plaza decorado, el cubo de Apple y FAO Schwarz (el piano gigante).',0],
+  ['12:00','gap','walk','Entren al parque por la esquina sureste: el puentecito de piedra con los rascacielos de fondo.',0],
+  ['12:20','mall','walk','La alameda de olmos y las estatuas de escritores.',0],
+  ['12:45','bethesda','walk','La terraza y la fuente del Ángel de las Aguas, el rincón más fotogénico del parque.',0],
+  ['13:05','bow','walk','El puente de hierro sobre el lago, con los edificios al fondo.',0],
+  ['13:30','straw','walk','El mosaico "Imagine" en homenaje a John Lennon; enfrente está el edificio Dakota.',0],
+  ['14:00','uws','walk','Comida sin prisa en Columbus Ave o Amsterdam Ave (cafés, delis, pizzerías). Descansen y entren en calor antes del museo.',0],
+  ['16:15','amnh','walk','Entrada GRATIS para quien entra en la última hora (16:30–17:30). Lleguen a las 16:15 a la entrada de Central Park West y pidan el acceso de última hora en taquilla. Solo hay una hora: vayan directo a los dinosaurios y el T. rex (4º piso) y luego a la ballena azul (1er piso).',0],
+  ['17:45','orn','sub','Metro B (entre semana) de 81 St a 47-50 Sts–Rockefeller Ctr. Las esferas rojas gigantes de la 6ª Av (calles 50–52) y Radio City iluminado.',0],
+  ['19:00','times','walk','Times Square de noche, tiendas (M&M\'s, Disney, Lego) y cena.',0],
+  ['21:00','home','bus','Autobús de regreso desde Port Authority.',0]
+ ]},
+ {id:'d4',c:'var(--d4)',k:'#fff',hex:'#EE352E',tab:'Vie 18',t:'High Line, MoMA y Rockefeller, último día',meta:'Viernes 18 · 9:00–22:00 · ≈7 km a pie · con maletas',sum:'Hudson Yards, High Line, Chelsea Market, MoMA, Saks y Rockefeller; bus a las 22:00',
+  s:[
+  ['9:00','home','start','Entreguen el alojamiento y lleven maletas en el autobús a Port Authority.',0],
+  ['10:00','pabt','bus','Dejen las maletas en un guardaequipaje a pocas cuadras (reserven en línea). Así caminan ligeros todo el día.',0],
+  ['10:30','vessel','walk','El panal de cobre de Hudson Yards (verlo por fuera es gratis) y la entrada norte del High Line.',0],
+  ['11:00','hlend','walk','Caminen el High Line de norte a sur, unos 2.3 km sobre una vía de tren elevada con jardines.',0],
+  ['12:15','chelsea','walk','Comida en el mercado techado: tacos, langosta, ramen, pan.',0],
+  ['13:15','little','walk','El parque flotante sobre "tulipanes" de concreto, junto al río Hudson.',0],
+  ['14:30','moma','sub','Metro A/C/E en 14 St hasta 42 St y luego E a 5 Av/53 St. La noche estrellada, Monet, Warhol. Los viernes abre hasta las 20:30.',1],
+  ['17:45','patrick','walk','La catedral neogótica frente al Rockefeller (entrada gratuita).',0],
+  ['18:00','rock','walk','El gran árbol, la pista de patinaje y, enfrente, el espectáculo de luces de la fachada de Saks.',0],
+  ['19:00','times','walk','Cena cerca de Times Square, a 10 min a pie de Port Authority.',0],
+  ['20:45','pabt','walk','Recojan maletas y estén en la terminal a las 21:00. El autobús sale a las 22:00.',0]
+ ]}
+];
+const LAND=[
+ [[40.7005,-74.015],[40.706,-74.019],[40.715,-74.017],[40.728,-74.011],[40.740,-74.0115],[40.755,-74.0085],[40.768,-73.9965],[40.780,-73.989],[40.795,-73.979],[40.810,-73.965],[40.835,-73.950],[40.870,-73.930],[40.878,-73.922],[40.874,-73.910],[40.835,-73.934],[40.800,-73.929],[40.788,-73.937],[40.775,-73.942],[40.760,-73.958],[40.747,-73.968],[40.735,-73.974],[40.720,-73.973],[40.710,-73.977],[40.707,-73.999],[40.701,-74.010]],
+ [[40.62,-74.13],[40.62,-74.09],[40.680,-74.062],[40.700,-74.052],[40.712,-74.034],[40.735,-74.028],[40.750,-74.0245],[40.765,-74.0135],[40.790,-73.998],[40.85,-73.962],[40.90,-73.94],[40.90,-74.13]],
+ [[40.62,-74.03],[40.676,-74.020],[40.690,-74.003],[40.6955,-73.9995],[40.7035,-73.9965],[40.704,-73.985],[40.710,-73.970],[40.730,-73.962],[40.745,-73.956],[40.770,-73.936],[40.790,-73.915],[40.80,-73.85],[40.62,-73.85]],
+ [[40.6905,-74.0465],[40.6905,-74.043],[40.688,-74.043],[40.688,-74.0465]],
+ [[40.7005,-74.041],[40.7005,-74.038],[40.698,-74.038],[40.698,-74.041]]
+];
+const LBL=[['MANHATTAN',40.732,-73.990],['NEW JERSEY',40.738,-74.052],['BROOKLYN',40.690,-73.972],['Central Park',40.790,-73.958]];
+const kx=Math.cos(40.75*Math.PI/180);
+const gm=(o,d,m,w)=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(o)+'&destination='+encodeURIComponent(d)+(w&&w.length?'&waypoints='+encodeURIComponent(w.join('|')):'')+'&travelmode='+m;
+const gs=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let store={};try{store=JSON.parse(localStorage.getItem('nyc-fam2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('nyc-fam2',JSON.stringify(store))}catch(e){}};
+
+function drawMap(el,days,opt){
+ const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+ const pts=[];days.forEach(d=>d.s.forEach(s=>{if(opt.home||s[1]!=='home')pts.push(P[s[1]])}));
+ if(opt.home)pts.push(P.home);
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{const x=p.ln*kx,y=-p.la;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+ const pad=34,sc=Math.min((W-2*pad)/Math.max(x1-x0,.004),(H-2*pad)/Math.max(y1-y0,.004));
+ const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+ const X=ln=>ox+(ln*kx-x0)*sc,Y=la=>oy+(-la-y0)*sc;
+ let h='';
+ LAND.forEach((poly,i)=>{h+='<path d="M'+poly.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('L')+'Z" fill="'+(i===1?'var(--land2)':'var(--land)')+'" stroke="var(--line)"/>'});
+ const cp=[[40.7681,-73.9819],[40.7966,-73.9580],[40.8003,-73.9496],[40.7644,-73.9730]];
+ h+='<path d="M'+cp.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('L')+'Z" fill="var(--park)"/>';
+ LBL.forEach(l=>{const x=X(l[2]),y=Y(l[1]);if(x>20&&x<W-60&&y>16&&y<H-10)h+='<text x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" fill="var(--mut)" font-size="12" font-family="Barlow" letter-spacing="1" text-anchor="middle">'+l[0]+'</text>'});
+ days.forEach(d=>{
+  for(let i=1;i<d.s.length;i++){const a=P[d.s[i-1][1]],b=P[d.s[i][1]],m=d.s[i][2];
+   if(!opt.home&&(d.s[i][1]==='home'||d.s[i-1][1]==='home'))continue;
+   const da=m==='walk'?'7 6':m==='ferry'?'2 6':'none';
+   h+='<line class="route" x1="'+X(a.ln).toFixed(1)+'" y1="'+Y(a.la).toFixed(1)+'" x2="'+X(b.ln).toFixed(1)+'" y2="'+Y(b.la).toFixed(1)+'" stroke="'+d.hex+'" stroke-width="'+(m==='walk'?4:5)+'" stroke-linecap="round" stroke-dasharray="'+da+'" opacity="'+(opt.dim&&opt.dim!==d.id?.25:1)+'"/>'}
+ });
+ if(opt.home){const x=X(P.home.ln),y=Y(P.home.la);h+='<rect x="'+(x-13)+'" y="'+(y-13)+'" width="26" height="26" rx="6" fill="var(--ink)"/><text x="'+x+'" y="'+(y+6)+'" fill="var(--bg)" font-size="17" text-anchor="middle">⌂</text>'}
+ if(opt.num){const seen={};const d=days[0];let n=0;d.s.forEach(s=>{n++;if(s[1]==='home')return;const p=P[s[1]];const key=s[1];const x=X(p.ln),y=Y(p.la);const off=(seen[key]||0)*14;seen[key]=(seen[key]||0)+1;
+   h+='<circle cx="'+(x+off)+'" cy="'+(y-off)+'" r="12" fill="'+d.hex+'" stroke="var(--bg)" stroke-width="2.5"/><text x="'+(x+off)+'" y="'+(y-off+5)+'" fill="'+d.k+'" font-size="14" font-weight="700" font-family="Barlow Condensed" text-anchor="middle">'+n+'</text>'})}
+ else{days.forEach(d=>d.s.forEach(s=>{if(s[1]==='home')return;const p=P[s[1]];h+='<circle cx="'+X(p.ln).toFixed(1)+'" cy="'+Y(p.la).toFixed(1)+'" r="4.5" fill="var(--bg)" stroke="'+d.hex+'" stroke-width="2.5"/>'}))}
+ el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+h+'</svg>';
+}
+
+const all=document.getElementById('mapAll');let dimId=null;
+const drawAll=()=>drawMap(all,D,{home:1,dim:dimId});
+const roA=new ResizeObserver(drawAll);roA.observe(all);
+
+document.getElementById('facts').innerHTML=D.map((d,i)=>'<button class="fact" data-go="'+d.id+'"><span class="bul '+d.id+'">'+(i+1)+'</span><span><b>'+esc(d.tab+' · '+d.t)+'</b><span>'+esc(d.sum)+'</span></span></button>').join('');
+document.getElementById('tabs').innerHTML=D.map((d,i)=>'<button class="tab" role="tab" id="tab-'+d.id+'" data-go="'+d.id+'"><span class="bul '+d.id+'">'+(i+1)+'</span>'+d.tab+'</button>').join('');
+
+const panel=document.getElementById('dayPanel');let roD=null;
+const modeTxt={walk:'A pie',sub:'Metro',bus:'Autobús',ferry:'Ferry',start:'Inicio'};
+function showDay(id,scroll){
+ const d=D.find(x=>x.id===id)||D[0];dimId=d.id;drawAll();
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.go===d.id));
+ const walks=d.s.filter(s=>s[1]!=='home');
+ const wq=walks.map(s=>P[s[1]].q);
+ const allRoute=gm(wq[0],wq[wq.length-1],'walking',wq.slice(1,-1).slice(0,8));
+ panel.style.setProperty('--dc',d.c);panel.style.setProperty('--dk',d.k);
+ panel.innerHTML='<div><div class="dayhead"><span class="bul '+d.id+'">'+(D.indexOf(d)+1)+'</span><h2 style="margin:0">'+esc(d.t)+'</h2></div><p class="daymeta">'+esc(d.meta)+'</p><ol class="stops">'+
+ d.s.map((s,i)=>{const p=P[s[1]],prev=i?P[d.s[i-1][1]]:null,key=d.id+'-'+i,dn=!!store[key];
+  const mode=s[2]==='walk'?'walking':'transit';
+  const how=prev&&s[2]!=='ferry'?'<a href="'+gm(prev.q,p.q,mode)+'" target="_blank" rel="noopener">Cómo llegar ('+modeTxt[s[2]].toLowerCase()+')</a>':'<span>'+modeTxt[s[2]]+'</span>';
+  return '<li class="stop'+(dn?' is-done':'')+'" data-k="'+key+'"><div class="tm">'+s[0]+'</div><div class="sb"><span class="dot">'+(i+1)+'</span><h3>'+esc(p.n)+(s[4]?'<span class="chip tix">Boleto</span>':(s[1]==='home'||s[1]==='pabt'||s[1]==='uws'?'':'<span class="chip free">Gratis</span>'))+'</h3><p>'+esc(s[3])+'</p><div class="how">'+how+'<a href="'+gs(p.q)+'" target="_blank" rel="noopener">Ver en el mapa</a><label class="done"><input type="checkbox" '+(dn?'checked':'')+'> Hecho</label></div></div></li>'}).join('')+
+ '</ol></div><div class="side"><div class="fig" id="mapDay" role="img" aria-label="Mapa del día '+esc(d.tab)+'"></div><div class="legend"><span><i class="w" style="border-color:'+d.hex+'"></i>A pie</span><span><i style="border-color:'+d.hex+'"></i>Metro / autobús</span><span><i class="f" style="border-color:'+d.hex+'"></i>Ferry</span></div><a class="btn" href="'+allRoute+'" target="_blank" rel="noopener">Abrir el recorrido completo en Google Maps</a><a class="btn alt" href="'+gm(P.home.q,wq[0],'transit')+'" target="_blank" rel="noopener">Del alojamiento al primer punto (transporte)</a><p class="note" style="margin:0">Google Maps muestra hasta 10 paradas por ruta; en los días largos usen también los enlaces de cada parada.</p></div>';
+ panel.querySelectorAll('.stop input').forEach(cb=>cb.addEventListener('change',e=>{const li=e.target.closest('.stop');store[li.dataset.k]=e.target.checked;li.classList.toggle('is-done',e.target.checked);save()}));
+ const md=document.getElementById('mapDay');if(roD)roD.disconnect();roD=new ResizeObserver(()=>drawMap(md,[d],{num:1}));roD.observe(md);
+ try{history.replaceState(null,'','#'+d.id)}catch(e){}
+ store.tab=d.id;save();
+ if(scroll)document.getElementById('dia').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showDay(b.dataset.go,b.classList.contains('fact'))});
+const h0=location.hash.replace('#','');showDay(D.some(d=>d.id===h0)?h0:(store.tab||'d1'),false);
+
+const T=[
+ {id:'summit',n:'SUMMIT One Vanderbilt',day:'d1',when:'Martes 15, 18:00',pr:'desde US$44',url:'https://summitov.com',a:44,s:44,c:44,
+  li:['Mirador con espejos, cajas de cristal y terraza al aire libre.','En diciembre compren con un mes de anticipación; los horarios de noche se agotan.','Prohibidos tacones de aguja y botas de trabajo.','Fechas festivas pueden costar más (US$50–55).']},
+ {id:'statue',n:'Estatua de la Libertad + Ellis Island',day:'d2',when:'Miércoles 16, ferry 9:00',pr:'US$26.30 adulto',url:'https://www.statuecitycruises.com',a:26.3,s:23.3,c:17.3,
+  li:['Compren solo en Statue City Cruises, el único ferry autorizado.','Elijan "Pedestal Reserve" (US$0.30 extra) para subir al pedestal.','Salida desde The Battery; seguridad tipo aeropuerto.','Menores de 4 años: gratis.']},
+ {id:'amnh',n:'Museo Americano de Historia Natural',day:'d3',when:'Jueves 17, 16:30 · gratis',pr:'US$0 en la última hora',url:'https://www.amnh.org/plan-your-visit',a:0,s:0,c:0,
+  li:['El jueves 17 abre de 10:00 a 17:30: la última hora es de 16:30 a 17:30.','Quien entra en la última hora no paga la entrada general; no se compra en línea, se pide en taquilla.','Lleguen a las 16:15: en diciembre se forma fila.','Si prefieren más tiempo, la entrada normal cuesta US$37 por adulto, US$30 mayores y US$22 niños.']},
+ {id:'moma',n:'MoMA, Museo de Arte Moderno',day:'d4',when:'Viernes 18, 14:30',pr:'US$30 adulto',url:'https://www.moma.org/visit',a:30,s:22,c:0,
+  li:['Abre de 10:30 a 17:30, y los viernes hasta 20:30.','Menores de 16 años entran gratis.','Mayores de 65: US$22. Guardarropa gratis.','Imprescindible: La noche estrellada (5º piso).']}
+];
+let prices={};try{prices=store.prices||{}}catch(e){}
+document.getElementById('tickets').innerHTML=T.map(t=>'<article class="tk"><span class="chip" style="justify-self:start;background:'+D.find(d=>d.id===t.day).hex+';color:'+D.find(d=>d.id===t.day).k+'">'+esc(t.when)+'</span><h3>'+esc(t.n)+'</h3><div class="pr">'+esc(t.pr)+'</div><ul>'+t.li.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><a class="btn" href="'+t.url+'" target="_blank" rel="noopener">Comprar en sitio oficial</a></article>').join('');
+const tb=document.querySelector('#ptable tbody');
+tb.innerHTML=T.map(t=>{const v=prices[t.id]||[t.a,t.s,t.c];return '<tr data-id="'+t.id+'"><td>'+esc(t.n.split(',')[0].replace('Museo Americano de ','Museo '))+'</td>'+v.map((x,j)=>'<td class="n"><input type="number" min="0" step="0.5" value="'+x+'" data-j="'+j+'" aria-label="Precio"></td>').join('')+'<td class="n sub">—</td></tr>'}).join('');
+const money=n=>'US$'+n.toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:2});
+function calc(){
+ const nA=+document.getElementById('nA').value||0,nS=+document.getElementById('nS').value||0,nC=+document.getElementById('nC').value||0;
+ let tot=0;prices={};
+ tb.querySelectorAll('tr').forEach(r=>{const v=[...r.querySelectorAll('input')].map(i=>+i.value||0);prices[r.dataset.id]=v;const st=v[0]*nA+v[1]*nS+v[2]*nC;tot+=st;r.querySelector('.sub').textContent=money(st)});
+ document.getElementById('total').textContent=money(tot);
+ const n=nA+nS+nC;document.getElementById('perP').textContent=n?('≈ '+money(Math.round(tot/n*100)/100)+' por persona, sin transporte ni comidas'):'Agrega personas';
+ store.prices=prices;store.n=[nA,nS,nC];save();
+}
+if(store.n){['nA','nS','nC'].forEach((id,i)=>document.getElementById(id).value=store.n[i])}
+document.querySelector('.calc').addEventListener('input',calc);calc();
+
+const F=[
+ ['Times Square','Midtown',['d1','d3'],'Mejor de noche; pantallas y ambiente.'],
+ ['Bryant Park Winter Village','Midtown',['d1'],'Pista de hielo gratis con patines propios (renta con costo) y mercado navideño.'],
+ ['Biblioteca Pública de NY','Midtown',['d1'],'Sala de lectura Rose y los leones Patience y Fortitude.'],
+ ['Grand Central Terminal','Midtown',['d1'],'El techo de constelaciones y la galería de los susurros.'],
+ ['Árbol de Rockefeller Center','Midtown',['d4'],'Encendido desde el 2 de diciembre; luce más de noche.'],
+ ['Luces de la fachada de Saks','Midtown',['d4'],'Espectáculo gratuito cada pocos minutos tras el atardecer, hasta las 23:00.'],
+ ['Catedral de San Patricio','Midtown',['d4'],'Entrada libre; respeten las misas.'],
+ ['Escaparates de la 5ª Avenida','Midtown',['d3','d4'],'Bergdorf, Saks y Tiffany decoran sus vitrinas en diciembre.'],
+ ['Esferas gigantes de la 6ª Av','Midtown',['d3'],'Entre las calles 50 y 52, junto a Radio City.'],
+ ['Central Park','Uptown',['d3'],'Gapstow, The Mall, Bethesda, Bow Bridge y Strawberry Fields.'],
+ ['Museo de Historia Natural (última hora)','Uptown',['d3'],'Gratis entrando entre 16:30 y 17:30; prioricen dinosaurios y la ballena azul.'],
+ ['Memorial 9/11','Downtown',['d2'],'Las fuentes al aire libre son gratis; el museo se paga aparte.'],
+ ['Oculus','Downtown',['d2'],'Estación blanca de Calatrava con tiendas; resguardo del frío.'],
+ ['Charging Bull y Wall Street','Downtown',['d2'],'Lleguen temprano para fotos sin multitudes.'],
+ ['Puente de Brooklyn','Brooklyn',['d2'],'Cruce a pie, ≈40 min con paradas para fotos.'],
+ ['DUMBO','Brooklyn',['d2'],'La foto del Manhattan Bridge en Washington St.'],
+ ['High Line','Chelsea',['d4'],'Parque elevado de 2.3 km sobre una antigua vía de tren.'],
+ ['Vessel (exterior)','Chelsea',['d4'],'Verlo por fuera es gratis; Hudson Yards tiene baños y calefacción.'],
+ ['Little Island','Chelsea',['d4'],'Parque sobre pilotes en el río Hudson.'],
+ ['Chelsea Market','Chelsea',['d4'],'Entrar es gratis; ideal para comer.'],
+ ['Ferry de Staten Island','Extra',[],'Alternativa gratis: pasa frente a la Estatua sin desembarcar (25 min por trayecto, sale de Whitehall, junto a The Battery).'],
+ ['Washington Square Park','Extra',[],'El arco y su ambiente universitario, cerca del High Line.'],
+ ['Mirador de Weehawken','Extra',['d3'],'Mirador gratuito del skyline a 15 min a pie del alojamiento, en NJ.']
+];
+const zones=['Todos','Midtown','Downtown','Brooklyn','Uptown','Chelsea','Extra'];let zone='Todos';
+const fl=document.getElementById('filters');
+const drawF=()=>{fl.innerHTML=zones.map(z=>'<button class="fbtn" aria-pressed="'+(z===zone)+'" data-z="'+z+'">'+z+'</button>').join('');
+ document.getElementById('freeList').innerHTML=F.filter(f=>zone==='Todos'||f[1]===zone).map(f=>'<div class="fp"><div style="display:flex;gap:6px;align-items:center">'+f[2].map(id=>'<span class="bul '+id+'" style="width:22px;height:22px;font-size:12px">'+id[1]+'</span>').join('')+'<small>'+f[1]+'</small></div><b>'+esc(f[0])+'</b><span style="font-size:15px">'+esc(f[3])+'</span><a href="'+gs(f[0]+' New York')+'" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">Ver en el mapa</a></div>').join('')};
+fl.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){zone=b.dataset.z;drawF()}});drawF();
+
+const TIPS=[
+ ['Union City ⇄ Port Authority','Varias rutas de NJ Transit hacia Port Authority paran en las calles 30 y 31 de Union City, a pocas cuadras del alojamiento; las 156 y 159 recorren Bergenline Ave. Compren boletos en la app NJ TRANSIT antes de subir. El regreso sale de la misma terminal.'],
+ ['Metro','El pasaje cuesta US$3 por viaje. Paguen tocando el torniquete con tarjeta bancaria sin contacto o celular (OMNY): una tarjeta por persona.'],
+ ['Viernes con maletas','Reserven guardaequipaje cerca de Port Authority para el viernes 18 de 10:00 a 21:00. Recójanlas a las 20:45 y estén en la puerta a las 21:00.'],
+ ['Reservar ya','Primero el pedestal de la Estatua y el horario nocturno del SUMMIT; después el MoMA. El Museo de Historia Natural no se reserva: entran gratis en la última hora.'],
+ ['Port Authority','Hay obras en la terminal durante 2026: revisen en la app el andén (gate) de su autobús y lleguen con una hora de margen.'],
+ ['Frío y descansos','Grand Central, el Oculus, Chelsea Market y los museos sirven para calentarse y usar el baño. Los parques oscurecen temprano: terminen Central Park antes de las 16:30.']
+];
+document.getElementById('tips').innerHTML=TIPS.map(t=>'<div class="tip"><h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p></div>').join('');
+const L=[['SUMMIT','https://summitov.com'],['Statue City Cruises','https://www.statuecitycruises.com'],['NPS Estatua de la Libertad','https://www.nps.gov/stli/'],['MoMA','https://www.moma.org/visit'],['AMNH','https://www.amnh.org/plan-your-visit'],['NJ Transit','https://www.njtransit.com'],['OMNY metro','https://omny.info'],['Rockefeller Center','https://www.rockefellercenter.com'],['Bryant Park','https://bryantpark.org'],['High Line','https://www.thehighline.org'],['Memorial 9/11','https://www.911memorial.org'],['Little Island','https://littleisland.org'],['Central Park','https://www.centralparknyc.org'],['Ferry de Staten Island','https://www.siferry.com']];
+document.getElementById('links').innerHTML=L.map(l=>' <a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>').join(' ·');
+}
+</script>
+</body>
+</html>
