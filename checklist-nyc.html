@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist NYC</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: práctico y claro, para revisar maleta en mano.
+IDEA: señalética del metro de NY, igual que la guía del itinerario.
+PICTURE: el medidor de avance grande y la lista que se va tachando.
+COLOUR and TYPE: banda negra, colores de líneas MTA por categoría; Barlow Condensed + Barlow.
+LAYOUT: banda con título y avance, filtros fijos arriba, lista por categoría en una columna.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--ink:light-dark(#121417,#eef0f2);--mut:light-dark(#5a6068,#9aa1a9);--line:light-dark(#e3e5e8,#272b31);--card:light-dark(#f5f6f7,#171a1f);--ok:#00933C;--acc:#FF6319}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px}
+.wrap{max-width:860px;margin:0 auto}
+.sign{background:#0d0e10;color:#fff;padding:24px max(5vw,16px) 26px;border-bottom:6px solid #fff}
+.sign p{margin:6px 0 0;color:#c9ccd1}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:20px}
+.pct{font:700 clamp(48px,9vw,72px) "Barlow Condensed",sans-serif;line-height:1}
+.bar{height:16px;border-radius:999px;background:#2a2d33;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.cnt{color:#c9ccd1;margin-top:8px;font-size:15px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.tools .wrap{display:grid;gap:8px}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 13px;font:600 15px Barlow,sans-serif;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=search],select{font:16px Barlow,sans-serif;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=search]{flex:1 1 180px}
+.tog{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--ok)}
+main{padding:20px max(5vw,16px) 40px}
+section{margin-bottom:26px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sh .bul{width:34px;height:34px;border-radius:50%;flex:none}
+.sh small{color:var(--mut);margin-left:auto;font-weight:600;white-space:nowrap}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:12px;background:var(--card);margin-bottom:8px;cursor:pointer;border-left:6px solid var(--cc)}
+.item input{width:26px;height:26px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+.item b{font:600 19px "Barlow Condensed",sans-serif;display:block}
+.item p{margin:2px 0 6px;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tags span{background:var(--bg);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.item.done{opacity:.55}.item.done b{text-decoration:line-through}
+.item:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.chip:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink)}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.note{color:var(--mut);font-size:14px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:9;padding:16px}
+.dlg.on{display:grid}
+.dlg div{background:var(--bg);border-radius:14px;padding:20px;max-width:400px;display:grid;gap:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;display:none;z-index:9}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="sign"><div class="wrap">
+  <h1>Checklist del viaje a Nueva York</h1>
+  <p>15–18 de diciembre · 5 personas · Base: 525 27th St, Union City, NJ</p>
+  <div class="meter"><div class="pct" id="pct">0%</div><div><div class="bar"><i id="bar"></i></div><div class="cnt" id="cnt"></div></div></div>
+</div></header>
+
+<div class="tools"><div class="wrap">
+  <div class="row" id="cats"></div>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Buscar: pasaporte, guantes…" aria-label="Buscar">
+    <select id="where" aria-label="Dónde va"></select>
+    <select id="who" aria-label="Quién"></select>
+    <label class="tog"><input type="checkbox" id="pend"> Solo pendientes</label>
+  </div>
+</div></div>
+
+<main><div class="wrap">
+  <div id="list"></div>
+  <div class="ctl" style="margin-top:10px">
+    <button class="btn" id="copy">Copiar lo que falta</button>
+    <button class="btn alt" id="reset">Desmarcar todo</button>
+  </div>
+  <p class="note">Las marcas se guardan en este dispositivo: cada persona lleva su propio avance. Usen "Copiar lo que falta" para mandar los pendientes por WhatsApp.</p>
+</div></main>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+  <b id="dlgT">¿Desmarcar todos los artículos?</b><span class="note">Se borrará el avance guardado en este dispositivo.</span>
+  <div class="ctl"><button class="btn" id="yes">Sí, desmarcar</button><button class="btn alt" id="no">Cancelar</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const R=[["Documentos", "Pasaporte vigente", "Revisen la fecha de vencimiento de cada uno hoy mismo. Sin pasaporte vigente no hay viaje.", "1 por persona", "Cada uno", "Llevar encima"], ["Documentos", "Visa de EE.UU. vigente", "Va pegada en el pasaporte (o el permiso que les corresponda). Confirmen vigencia y que el nombre coincida con el boleto.", "1 por persona", "Cada uno", "Llevar encima"], ["Documentos", "Copias de pasaporte y visa", "Una copia impresa guardada en la maleta (aparte del original) y fotos en el celular y en la nube.", "1 juego por persona", "Un adulto", "Maleta"], ["Documentos", "Identificación extra (INE o licencia)", "Por si piden una segunda identificación. Úsenla en lugar del pasaporte cuando se pueda, para no cargarlo todo el día.", "1 por adulto", "Cada uno", "Llevar encima"], ["Documentos", "Boletos del viaje de llegada", "Avión o autobús con el que llegan el 15. Impresos y en el celular.", "1 juego", "Un adulto", "Celular"], ["Documentos", "Boleto del autobús del viernes 18, 22:00", "Sale de Port Authority, 625 8th Ave. Revisen la terminal y el número de puerta en la app de la línea esa tarde.", "5", "Un adulto", "Celular"], ["Documentos", "Confirmación del alojamiento", "525 27th St, Union City, NJ. Teléfono del anfitrión, cómo se recogen las llaves, hora de llegada en la noche y hora de salida del viernes.", "1", "Un adulto", "Celular"], ["Documentos", "Póliza de seguro de viaje con gastos médicos", "La atención médica en EE.UU. es muy cara. Lleven número de póliza y teléfono de asistencia 24 h.", "1 por persona", "Un adulto", "Celular"], ["Documentos", "Permiso de salida para menores", "Solo si viaja algún menor de edad sin ambos padres: formato de autorización de salida (SAE) o permiso notariado.", "Si aplica", "Un adulto", "Llevar encima"], ["Dinero", "Tarjeta sin comisión por uso en el extranjero", "Avisen al banco las fechas y el país del viaje para que no la bloqueen.", "2", "Un adulto", "Llevar encima"], ["Dinero", "Tarjeta de respaldo", "Guárdenla en otro lugar (maleta o con otro adulto) por si se pierde la cartera.", "1", "Un adulto", "Maleta"], ["Dinero", "Dólares en efectivo, billetes chicos", "Para propinas, puestos de comida y el autobús si no usan la app. En restaurantes la propina es de 18 a 20%.", "US$150–200", "Un adulto", "Llevar encima"], ["Dinero", "Monedas de 25¢ (quarters)", "Los casilleros de la Estatua de la Libertad funcionan con depósito de 25¢, solo en quarters.", "10", "Un adulto", "Mochila del día"], ["Dinero", "Pago sin contacto para el metro (OMNY)", "Una tarjeta o celular por persona: no se puede pasar a 5 personas con la misma. US$3 por viaje.", "1 por persona", "Cada uno", "Celular"], ["Reservas", "SUMMIT One Vanderbilt: martes 15, 18:00", "Compren con anticipación; diciembre se agota. Guarden los QR.", "5 boletos", "Un adulto", "Antes del viaje"], ["Reservas", "Estatua de la Libertad, Pedestal Reserve: miércoles 16, 9:00", "Solo en statuecitycruises.com. Si los recogen en taquilla, debe ir quien compró con su identificación.", "5 boletos", "Un adulto", "Antes del viaje"], ["Reservas", "MoMA: viernes 18, 14:30", "Menores de 16 entran gratis, pero igual necesitan boleto.", "5 boletos", "Un adulto", "Antes del viaje"], ["Reservas", "Guardaequipaje: viernes 18, 10:00 a 21:00", "Cerca de Port Authority (Bounce, LuggageHero o similar). Reserven por número de maletas.", "1 reserva", "Un adulto", "Antes del viaje"], ["Reservas", "Museo de Historia Natural: nada que comprar", "Entrada gratis llegando el jueves 17 a las 16:15; se pide en taquilla en la última hora.", "—", "Compartido", "Antes del viaje"], ["Reservas", "App NJ TRANSIT instalada y con tarjeta registrada", "Para el autobús Union City ⇄ Port Authority. Pruébenla antes de salir de casa.", "1", "Un adulto", "Celular"], ["Reservas", "Capturas de pantalla de todos los QR", "Por si no hay señal en la fila o se descarga el celular. Que dos personas las tengan.", "2 celulares", "Un adulto", "Celular"], ["Ropa", "Chamarra abrigadora e impermeable", "Esperen entre -2 y 6 °C, viento frío en el ferry y en el Puente de Brooklyn.", "1 por persona", "Cada uno", "Llevar encima"], ["Ropa", "Ropa térmica (playera y pantalón)", "La primera capa hace más diferencia que una chamarra gruesa.", "2 juegos por persona", "Cada uno", "Maleta"], ["Ropa", "Suéteres o sudaderas", "Para quitar y poner al entrar a museos con calefacción.", "2 por persona", "Cada uno", "Maleta"], ["Ropa", "Gorro, bufanda y guantes táctiles", "Guantes que funcionen con la pantalla del celular para usar mapas sin quitárselos.", "1 juego por persona", "Cada uno", "Llevar encima"], ["Ropa", "Calcetines gruesos (lana)", "Un par por día más uno extra por si se mojan.", "5 pares por persona", "Cada uno", "Maleta"], ["Ropa", "Zapatos cómodos ya usados e impermeables", "Caminarán de 5 a 9 km por día. Nada de zapatos nuevos ni tacones: en el SUMMIT no se permiten tacones de aguja.", "1 par por persona", "Cada uno", "Llevar encima"], ["Ropa", "Segundo par de zapatos", "Por si llueve o nieva y se mojan los primeros.", "1 par por persona", "Cada uno", "Maleta"], ["Ropa", "Ropa interior y pijama", "Una muda por día más una extra.", "5 mudas por persona", "Cada uno", "Maleta"], ["Ropa", "Paraguas compacto o impermeable", "Uno por cada dos personas como mínimo.", "3", "Compartido", "Mochila del día"], ["Ropa", "Muda del viernes en la mochila", "El viernes las maletas quedan en guardaequipaje hasta las 20:45; lleven lo necesario para todo el día y el viaje en autobús.", "1 por persona", "Cada uno", "Mochila del día"], ["Mochila del día", "Mochila pequeña o bolsa cruzada con cierre", "En la Estatua no se permiten maletas y todo pasa por rayos X; en el pedestal solo caben bolsas chicas en casilleros de 30×30×45 cm.", "1 por adulto", "Cada uno", "Llevar encima"], ["Mochila del día", "Botella de agua transparente", "En la Estatua solo se permite agua en recipiente de plástico transparente.", "1 por persona", "Cada uno", "Mochila del día"], ["Mochila del día", "Snacks (barritas, nueces, galletas)", "Para los traslados largos y la fila del museo; ahorran dinero.", "Para 4 días", "Compartido", "Mochila del día"], ["Mochila del día", "Calentadores de manos desechables", "Muy útiles en el ferry, el puente y Central Park.", "10 pares", "Compartido", "Mochila del día"], ["Mochila del día", "Pañuelos, toallitas húmedas y gel antibacterial", "Hay pocos baños públicos; lleven papel por si acaso.", "1 juego", "Compartido", "Mochila del día"], ["Mochila del día", "Bálsamo labial y crema hidratante", "El frío y la calefacción resecan mucho la piel.", "1 por persona", "Cada uno", "Mochila del día"], ["Mochila del día", "Bolsa plegable para compras", "En Nueva York cobran las bolsas en muchas tiendas.", "2", "Compartido", "Mochila del día"], ["Mochila del día", "Batería externa cargada con su cable", "Mapas, boletos y fotos acaban la batería antes de la noche.", "2–3", "Compartido", "Mochila del día"], ["Salud", "Medicamentos personales", "En su empaque original, con receta (de ser posible traducida), para todos los días más dos extra. En la mochila, no en la maleta.", "Según cada uno", "Cada uno", "Mochila del día"], ["Salud", "Botiquín básico", "Analgésico, antigripal, antiácido, antidiarreico, curitas, parches para ampollas y termómetro.", "1", "Compartido", "Maleta"], ["Salud", "Cubrebocas", "Útiles en metro y autobús en temporada de gripa.", "10", "Compartido", "Mochila del día"], ["Salud", "Lentes de repuesto o lentes de contacto y solución", "Si vuelan, líquidos de máximo 100 ml en el equipaje de mano.", "Si aplica", "Cada uno", "Maleta"], ["Electrónica", "Cargadores de celular de todos", "En EE.UU. los contactos son tipo A/B a 120 V, igual que en México: no necesitan adaptador.", "1 por persona", "Cada uno", "Maleta"], ["Electrónica", "Multicontacto pequeño", "Cinco celulares y pocos contactos en el cuarto.", "1", "Compartido", "Maleta"], ["Electrónica", "Plan de datos, roaming o eSIM activado", "Actívenlo y pruébenlo antes del viaje; al menos dos celulares con datos.", "2+ celulares", "Un adulto", "Antes del viaje"], ["Electrónica", "Mapa de Nueva York descargado sin conexión", "En Google Maps, descarguen Manhattan y Union City por si no hay señal en el metro.", "Todos los celulares", "Cada uno", "Celular"], ["Electrónica", "Enlace al itinerario guardado", "La página del itinerario con mapas y horarios, en favoritos de cada celular.", "Todos los celulares", "Cada uno", "Celular"], ["Electrónica", "Audífonos", "Para el viaje en autobús del viernes en la noche.", "1 por persona", "Cada uno", "Mochila del día"], ["Higiene", "Cepillo y pasta de dientes, desodorante", "Si vuelan, líquidos de 100 ml máximo en bolsa transparente.", "1 por persona", "Cada uno", "Maleta"], ["Higiene", "Shampoo, jabón y toallas", "Confirmen con el alojamiento qué incluye (toallas, secadora, jabón).", "Según alojamiento", "Compartido", "Maleta"], ["Higiene", "Peine, cortaúñas y rastrillo", "El cortaúñas y el rastrillo van en la maleta documentada si vuelan.", "1 juego", "Compartido", "Maleta"], ["Seguridad", "Teléfonos de emergencia anotados", "Emergencias en EE.UU.: 911. Consulado de México en Nueva York: 27 E 39th St; (212) 217-6400; emergencias (917) 459-2143.", "1 por persona", "Cada uno", "Celular"], ["Seguridad", "Dirección del alojamiento en papel", "525 27th St, Union City, NJ 07087, escrita en inglés, en la cartera de cada persona por si se acaba la batería.", "1 por persona", "Cada uno", "Llevar encima"], ["Seguridad", "Punto de reunión acordado", "Si alguien se pierde: el lugar donde estén ese día (p. ej. la entrada de Port Authority en 8th Ave y 42nd St). Compartan ubicación en tiempo real.", "—", "Compartido", "Antes del viaje"], ["Seguridad", "Etiquetas con nombre y teléfono en maletas", "Por dentro y por fuera, con el teléfono que funcione en EE.UU.", "1 por maleta", "Un adulto", "Maleta"], ["Seguridad", "Candados TSA para maletas", "Sobre todo para el viernes, cuando las dejen en guardaequipaje.", "1 por maleta", "Un adulto", "Maleta"], ["Antes de salir", "Revisar el pronóstico del clima", "48 horas antes, para ajustar abrigo y paraguas.", "—", "Un adulto", "Antes del viaje"], ["Antes de salir", "Revisar peso y número de maletas permitidas", "Según la aerolínea o línea de autobús, de ida y del autobús del viernes 18.", "—", "Un adulto", "Antes del viaje"], ["Antes de salir", "Confirmar la llegada nocturna con el anfitrión", "Llegan cada noche tarde: confirmen que no hay horario límite de entrada.", "—", "Un adulto", "Antes del viaje"], ["Antes de salir", "Casa cerrada", "Desconectar aparatos, cerrar gas y agua, dejar llaves a alguien de confianza.", "—", "Un adulto", "Antes del viaje"]];
+const COL={"Documentos":"#EE352E","Dinero":"#00933C","Reservas":"#FF6319","Ropa":"#0039A6","Mochila del día":"#FCCC0A","Salud":"#B933AD","Electrónica":"#6CBE45","Higiene":"#00ADD0","Seguridad":"#808183","Antes de salir":"#996633"};
+const cats=[...new Set(R.map(r=>r[0]))];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='nyc-checklist-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+let cat='Todas';
+const opts=(el,label,vals)=>{el.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('')};
+opts(document.getElementById('where'),'Dónde va: todo',[...new Set(R.map(r=>r[5]))]);
+opts(document.getElementById('who'),'Quién: todos',[...new Set(R.map(r=>r[4]))]);
+const catsEl=document.getElementById('cats');
+function drawCats(){catsEl.innerHTML=['Todas',...cats].map(c=>{const n=R.filter((r,i)=>(c==='Todas'||r[0]===c)&&!done[i]).length;return '<button class="chip" aria-pressed="'+(c===cat)+'" data-c="'+esc(c)+'">'+(c==='Todas'?'':'<span class="dot" style="background:'+COL[c]+'"></span>')+esc(c)+' · '+n+'</button>'}).join('')}
+function draw(){
+ const q=document.getElementById('q').value.trim().toLowerCase(),w=document.getElementById('where').value,who=document.getElementById('who').value,pend=document.getElementById('pend').checked;
+ let html='';
+ cats.forEach(c=>{
+  if(cat!=='Todas'&&c!==cat)return;
+  const rows=R.map((r,i)=>[r,i]).filter(([r,i])=>r[0]===c&&(!w||r[5]===w)&&(!who||r[4]===who)&&(!pend||!done[i])&&(!q||(r[1]+' '+r[2]).toLowerCase().includes(q)));
+  if(!rows.length)return;
+  const all=R.filter(r=>r[0]===c).length,ok=R.filter((r,i)=>r[0]===c&&done[i]).length;
+  html+='<section><div class="sh"><span class="bul" style="background:'+COL[c]+'"></span><h2>'+esc(c)+'</h2><small>'+ok+' de '+all+'</small></div>'+rows.map(([r,i])=>'<label class="item'+(done[i]?' done':'')+'" style="--cc:'+COL[c]+'"><input type="checkbox" data-i="'+i+'"'+(done[i]?' checked':'')+'><span><b>'+esc(r[1])+'</b><p>'+esc(r[2])+'</p><span class="tags"><span>'+esc(r[3])+'</span><span>'+esc(r[4])+'</span><span>'+esc(r[5])+'</span></span></span></label>').join('')+'</section>';
+ });
+ document.getElementById('list').innerHTML=html||'<p class="empty">'+(pend?'¡No falta nada con estos filtros!':'Nada coincide con la búsqueda.')+'</p>';
+ const n=R.filter((r,i)=>done[i]).length,p=Math.round(n/R.length*100);
+ document.getElementById('pct').textContent=p+'%';document.getElementById('bar').style.width=p+'%';
+ document.getElementById('cnt').textContent=n+' de '+R.length+' listos · faltan '+(R.length-n);
+ drawCats();
+}
+document.getElementById('list').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;if(e.target.checked)done[i]=1;else delete done[i];save();draw()});
+catsEl.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;draw()}});
+['q','where','who','pend'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
+const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)};
+document.getElementById('copy').addEventListener('click',async()=>{
+ const lines=[];cats.forEach(c=>{const p=R.filter((r,i)=>r[0]===c&&!done[i]);if(p.length){lines.push('*'+c+'*');p.forEach(r=>lines.push('- '+r[1]+' ('+r[3]+')'))}});
+ const txt=lines.length?'Falta para el viaje a NY:\n'+lines.join('\n'):'¡Ya está todo listo para el viaje a NY!';
+ try{await navigator.clipboard.writeText(txt);toast('Lista copiada')}catch(e){toast('No se pudo copiar en este navegador')}
+});
+const dlg=document.getElementById('dlg');
+document.getElementById('reset').addEventListener('click',()=>{dlg.classList.add('on');document.getElementById('no').focus()});
+document.getElementById('no').addEventListener('click',()=>dlg.classList.remove('on'));
+document.getElementById('yes').addEventListener('click',()=>{done={};save();dlg.classList.remove('on');draw();toast('Todo desmarcado')});
+draw();
+}
+</script>
+</body>
+</html>
